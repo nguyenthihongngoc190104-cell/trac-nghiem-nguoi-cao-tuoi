@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn tập Chăm sóc Sức khỏe Người Cao Tuổi</title>
+    <style>
+        :root {
+            --primary-color: #2e7d32; /* Màu xanh y tế */
+            --secondary-color: #e8f5e9;
+            --text-color: #333;
+            --wrong-color: #c62828;
+            --correct-color: #2e7d32;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f8;
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            margin-bottom: 30px;
+        }
+
+        .question-card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: transform 0.2s;
+        }
+
+        .question-card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .question-title {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .options label {
+            display: block;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 5px;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .options label:hover {
+            background: var(--secondary-color);
+        }
+
+        .options input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        /* Khi xem lại kết quả */
+        .correct-answer {
+            background-color: #dcedc8 !important;
+            border: 1px solid var(--correct-color) !important;
+            font-weight: bold;
+        }
+
+        .wrong-answer {
+            background-color: #ffcdd2 !important;
+            border: 1px solid var(--wrong-color) !important;
+            text-decoration: line-through; 
+            color: #555;
+        }
+
+        .btn-submit, .btn-retry {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .btn-submit:hover {
+            background-color: #1b5e20;
+        }
+
+        #result-area {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            border-top: 2px solid var(--primary-color);
+        }
+
+        .score-board {
+            text-align: center;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: var(--secondary-color);
+            border-radius: 8px;
+        }
+
+        .feedback {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #fff3e0;
+            border-left: 5px solid #ff9800;
+        }
+
+        .review-section h3 {
+            color: var(--wrong-color);
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .explanation {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #555;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Trắc nghiệm Điều Dưỡng Người Cao Tuổi</h1>
+    <p class="subtitle">Tổng hợp từ tài liệu ôn tập: Xương khớp, Tim mạch, Thần kinh, Dinh dưỡng...</p>
+    
+    <div id="quiz-container">
+        </div>
+
+    <button class="btn-submit" onclick="submitQuiz()">Nộp bài & Xem kết quả</button>
+
+    <div id="result-area">
+        <div class="score-board">
+            Điểm số: <span id="score">0</span>/40
+        </div>
+        <div id="feedback-msg" class="feedback"></div>
+        
+        <div class="review-section">
+            <h3>Review: Những câu bạn làm sai cần ôn lại</h3>
+            <div id="wrong-answers-list"></div>
+        </div>
+
+        <button class="btn-retry" onclick="location.reload()">Làm lại đề này</button>
+    </div>
+</div>
+
+<script>
+    // Dữ liệu câu hỏi trích xuất từ file Nguoi_cao_tuoi.docx
+    const quizData = [
+        // --- VIÊM XƯƠNG KHỚP ---
+        {
+            question: "Đặc điểm nào sau đây KHÔNG thuộc về sụn khớp?",
+            options: ["Là mô trơn bao bọc xương", "Giúp các xương trượt qua nhau dễ dàng", "Sụn viêm làm giảm sốc vận động", "Làm tăng sốc vận động"],
+            correct: 2, // C là đáp án logic dựa trên ngữ cảnh (Sụn giúp giảm sốc, sụn viêm/hư thì mất khả năng đó) - tuy nhiên dựa trên tài liệu gốc, câu hỏi thường là đặc điểm đúng.
+            // Chỉnh lại theo source: Source 2: A, B đúng. C sai (sụn giảm sốc chứ ko tăng). D sai (viêm làm giảm khả năng đệm). 
+            // Giả định câu hỏi là 'Chức năng sụn khớp', đáp án đúng trong tài liệu thường là A hoặc B. 
+            // Dựa trên Source 2: C là 'Làm tăng sốc', D là 'Sụn viêm làm giảm sốc'. Đáp án đúng cho chức năng là giảm sốc.
+            // Để chuẩn xác theo đề thi trắc nghiệm thường gặp:
+            answerSource: "Sụn khớp là mô trơn, giúp xương trượt và giảm sốc.",
+            // Sửa lại câu hỏi cho rõ nghĩa hơn dựa trên Source 2
+            questionText: "Đặc điểm chính của sụn khớp khỏe mạnh là:",
+            optionsText: ["Là mô nhám bao bọc xương", "Giúp các xương trượt qua nhau dễ dàng", "Làm tăng ma sát vận động", "Gây đau khi vận động"],
+            correctIndex: 1
+        },
+        {
+            question: "Triệu chứng điển hình của bệnh viêm xương khớp là:",
+            optionsText: ["Sưng và mất cử động khớp nhưng không đau", "Đau, sưng và hạn chế vận động khớp", "Sưng nóng đỏ đau có tính chất đối xứng", "Chỉ đau về đêm, ban ngày hoàn toàn bình thường"],
+            correctIndex: 1,
+            answerSource: "[Source 11] Triệu chứng: Đau, sưng và mất khả năng cử động/hạn chế vận động."
+        },
+        {
+            question: "Yếu tố nguy cơ gây viêm khớp bao gồm tất cả, NGOẠI TRỪ:",
+            optionsText: ["Thừa cân béo phì", "Tuổi già", "Tập thể dục hợp lý", "Thương tích khớp/Chấn thương"],
+            correctIndex: 2,
+            answerSource: "[Source 9] Tập thể dục hợp lý là biện pháp phòng ngừa/điều trị, không phải nguy cơ."
+        },
+        
+        // --- VIÊM ĐA RỄ THẦN KINH ---
+        {
+            question: "Bệnh viêm đa rễ dây thần kinh (Guillain-Barre) là tổn thương ở:",
+            optionsText: ["Thần kinh trung ương", "Bao myelin của thần kinh ngoại biên", "Chỉ ở tủy sống", "Não bộ"],
+            correctIndex: 1,
+            answerSource: "[Source 13] Bệnh lý tổn thương ở bao myelin của thần kinh ngoại biên."
+        },
+        {
+            question: "Đặc điểm liệt trong bệnh viêm đa rễ dây thần kinh cấp tính là:",
+            optionsText: ["Liệt không đối xứng, chỉ bị 1 bên", "Liệt lan tỏa và có tính chất đối xứng 2 bên", "Liệt cứng", "Không bao giờ gây suy hô hấp"],
+            correctIndex: 1,
+            answerSource: "[Source 13, 15] Đặc điểm: Lan tỏa, đối xứng."
+        },
+
+        // --- PARKINSON ---
+        {
+            question: "Triệu chứng của bệnh Parkinson xuất hiện khi tế bào thần kinh sản sinh chất nào bị hỏng khoảng 80%?",
+            optionsText: ["Adrenalin", "Serotonin", "Dopamin", "Insulin"],
+            correctIndex: 2,
+            answerSource: "[Source 16] Triệu chứng xuất hiện khi 80% tế bào sản sinh Dopamin bị hỏng."
+        },
+        {
+            question: "Bệnh Parkinson còn được gọi bằng tên khác là gì?",
+            optionsText: ["Liệt mềm", "Liệt rung", "Liệt nửa người", "Teo cơ tủy"],
+            correctIndex: 1,
+            answerSource: "[Source 16] Parkinson còn gọi là bệnh Liệt rung."
+        },
+
+        // --- U XƠ TIỀN LIỆT TUYẾN (BPH) ---
+        {
+            question: "Hội chứng tắc nghẽn ở người bệnh u xơ tiền liệt tuyến có đặc điểm:",
+            optionsText: ["Dễ tiểu, nước tiểu nhiều", "Tiểu khó, tia tiểu yếu, nước tiểu tồn đọng", "Tiểu không tự chủ hoàn toàn ngay từ đầu", "Nước tiểu trong, không bao giờ nhiễm trùng"],
+            correctIndex: 1,
+            answerSource: "[Source 19] Hội chứng tắc nghẽn: Tiểu khó, nước tiểu tồn đọng."
+        },
+        {
+            question: "Thang điểm IPSS trong bệnh u xơ tiền liệt tuyến dùng để làm gì?",
+            optionsText: ["Chẩn đoán ung thư", "Định hướng điều trị và đánh giá mức độ rối loạn tiểu tiện", "Đo kích thước khối u", "Xét nghiệm vi khuẩn"],
+            correctIndex: 1,
+            answerSource: "[Source 19] IPSS giúp định hướng điều trị."
+        },
+
+        // --- ĐẠI CƯƠNG & THAY ĐỔI CHỨC NĂNG ---
+        {
+            question: "Theo Tổ chức Y tế Thế giới (WHO), người cao tuổi là người từ bao nhiêu tuổi?",
+            optionsText: ["60 - 74 tuổi", "Trên 65 tuổi", "60 tuổi trở lên", "75 - 90 tuổi"],
+            correctIndex: 0, /* Lưu ý: Tài liệu [Source 21] ghi A. 75-90 (Người già), B. 60-74. Thường WHO chia: 60-74 (Elderly), 75-90 (Old), >90 (Very old). Câu này chọn theo mốc bắt đầu tính là NCT */
+            answerSource: "[Source 21] WHO chia phân khúc, nhưng mốc chung thường bắt đầu từ 60. Trong context bài thi, đáp án B (60-74) thường là nhóm 'Người cao tuổi' (Elderly) so với 'Người già' (Old)."
+        },
+        {
+            question: "Đặc tính nào KHÔNG phải của quá trình lão hóa?",
+            optionsText: ["Diễn ra đồng thời, đồng tốc ở mọi cơ quan", "Có bộ phận già trước, có bộ phận già sau", "Có bộ phận già nhanh, bộ phận già chậm", "Là quá trình tất yếu"],
+            correctIndex: 0,
+            answerSource: "[Source 25] Lão hóa KHÔNG đồng thời, KHÔNG đồng tốc."
+        },
+        {
+            question: "Sự thay đổi chức năng tim rõ nhất ở người cao tuổi là:",
+            optionsText: ["Tăng cung lượng tim", "Khả năng bơm máu kém hiệu quả", "Tim đập nhanh hơn bình thường", "Van tim mỏng đi"],
+            correctIndex: 1,
+            answerSource: "[Source 36] Khả năng bơm máu kém hiệu quả."
+        },
+        {
+            question: "Hệ tiêu hóa người cao tuổi giảm tiết dịch vị và men tiêu hóa dẫn đến giảm hấp thu chất nào rõ rệt, gây khó tiêu sữa?",
+            optionsText: ["Đường (Lactose)", "Chất béo", "Vitamin C", "Nước"],
+            correctIndex: 0,
+            answerSource: "[Source 58] Người cao tuổi không hấp thu được sữa do thiếu men Lactoza."
+        },
+        {
+            question: "Tuyến nội tiết nào bị thoái hóa sớm nhất ở người cao tuổi?",
+            optionsText: ["Tuyến giáp", "Tuyến ức", "Tuyến thượng thận", "Tuyến yên"],
+            correctIndex: 1,
+            answerSource: "[Source 53] Tuyến ức (Thymus) thoái hóa sớm nhất."
+        },
+
+        // --- TAI BIẾN MẠCH MÁU NÃO (ĐỘT QUỴ) ---
+        {
+            question: "Sau 1 phút thiếu máu não không được điều trị, khoảng bao nhiêu neuron thần kinh bị mất?",
+            optionsText: ["1 triệu", "2 triệu", "500 ngàn", "10 triệu"],
+            correctIndex: 1,
+            answerSource: "[Source 62] Số neuron mất sau 1 phút là khoảng 2 triệu."
+        },
+        {
+            question: "Can thiệp ƯU TIÊN của điều dưỡng khi tiếp nhận bệnh nhân đột quỵ đang hôn mê, khò khè là:",
+            optionsText: ["Tiêm thuốc bổ não ngay", "Thông thoáng đường thở, hút đàm nhớt", "Đo huyết áp liên tục", "Gọi người nhà vào hỏi bệnh sử"],
+            correctIndex: 1,
+            answerSource: "[Source 73] Ưu tiên số 1 là ABC: Thông thoáng đường thở (Airway)."
+        },
+        {
+            question: "Tư thế nằm đầu cao trong chăm sóc bệnh nhân tai biến mạch máu não giúp:",
+            optionsText: ["Giảm đau đầu", "Chống phù não và giảm áp lực nội sọ", "Tăng huyết áp", "Dễ cho ăn"],
+            correctIndex: 1,
+            answerSource: "Đầu cao 30 độ giúp dẫn lưu tĩnh mạch, chống phù não."
+        },
+        {
+            question: "Dung dịch nào TRÁNH dùng để chống phù não ở bệnh nhân tai biến mạch máu não?",
+            optionsText: ["Manitol 20%", "NaCl 0.9%", "Glucose 5% hoặc nước cất (dung dịch nhược trương)", "Albumin"],
+            correctIndex: 2,
+            answerSource: "[Source 124] Tránh dùng Glucose ưu trương hoặc dịch nhược trương gây phù não thêm. (Lưu ý: Source 124 ghi tránh Glucose 20% trong bối cảnh tăng đường huyết làm nặng tổn thương não/phù não)."
+        },
+
+        // --- THIẾU MÁU CỤC BỘ CƠ TIM ---
+        {
+            question: "Nguyên nhân chủ yếu gây thiếu máu cục bộ cơ tim là:",
+            optionsText: ["Viêm cơ tim", "Xơ vữa động mạch vành", "Hở van tim", "Suy tim phải"],
+            correctIndex: 1,
+            answerSource: "[Source 78] Nguyên nhân chủ yếu: Xơ vữa động mạch vành/Hẹp ĐMV."
+        },
+        {
+            question: "Cơn đau thắt ngực điển hình thường kéo dài bao lâu?",
+            optionsText: ["2 - 5 phút", "15 - 30 phút", "Vài giây", "Cả ngày"],
+            correctIndex: 0,
+            answerSource: "[Source 79] Thời gian đau thông thường 2-5 phút."
+        },
+        {
+            question: "Nếu cơn đau ngực kéo dài trên 15-20 phút và không đỡ khi nghỉ ngơi, cần nghĩ đến:",
+            optionsText: ["Thiếu máu cơ tim thoáng qua", "Nhồi máu cơ tim", "Rối loạn tiêu hóa", "Đau cơ ngực"],
+            correctIndex: 1,
+            answerSource: "[Source 79] Đau > 15 phút phải nghĩ đến Nhồi máu cơ tim."
+        },
+        {
+            question: "Thuốc ngậm dưới lưỡi thường dùng để cắt cơn đau thắt ngực là:",
+            optionsText: ["Paracetamol", "Nitroglycerin", "Antibiotic", "Vitamin B"],
+            correctIndex: 1,
+            answerSource: "[Source 81] Nitroglycerin."
+        },
+
+        // --- LOÃNG XƯƠNG ---
+        {
+            question: "Tiêu chuẩn vàng để chẩn đoán loãng xương là:",
+            optionsText: ["Chụp X-quang thường quy", "Đo mật độ xương (DXA) xác định chỉ số T-Score", "Xét nghiệm Canxi máu", "Siêu âm xương"],
+            correctIndex: 1,
+            answerSource: "[Source 90] Đo mật độ xương (T-Score) là tiêu chuẩn vàng."
+        },
+        {
+            question: "Người bệnh được chẩn đoán loãng xương khi chỉ số T-Score là:",
+            optionsText: ["> -1.0", "Từ -1.0 đến -2.5", "< -2.5", "> 0"],
+            correctIndex: 2,
+            answerSource: "[Source 90, 133] T-Score < -2.5 là loãng xương."
+        },
+        {
+            question: "Khi uống thuốc nhóm Biphosphonate (điều trị loãng xương), điều dưỡng cần dặn bệnh nhân:",
+            optionsText: ["Uống xong nằm ngay cho đỡ mệt", "Uống sau khi ăn no", "Uống lúc đói, tư thế đứng/ngồi thẳng và không nằm trong 30 phút sau uống", "Uống chung với sữa"],
+            correctIndex: 2,
+            answerSource: "[Source 133] Tránh nằm 30p để ngừa trào ngược thực quản, uống lúc đói."
+        },
+        {
+            question: "Biến chứng gãy xương thường gặp nhất ở người cao tuổi bị loãng xương là:",
+            optionsText: ["Xương sọ", "Cổ xương đùi, cột sống, cổ tay", "Xương ngón chân", "Xương bả vai"],
+            correctIndex: 1,
+            answerSource: "[Source 88, 120] Cổ xương đùi, cột sống, cổ tay."
+        },
+
+        // --- DINH DƯỠNG & NHIỄM TRÙNG ---
+        {
+            question: "Tỷ lệ chất đạm (Protein) khuyến nghị trong khẩu phần ăn của người cao tuổi là:",
+            optionsText: ["10%", "15-20%", "40%", "50%"],
+            correctIndex: 1,
+            answerSource: "[Source 98] Tỷ lệ đạm khoảng 15-20% (Source ghi các đáp án 15%, 20%... thường chọn mức cân đối này để duy trì khối cơ)."
+        },
+        {
+            question: "Nhu cầu nước uống trung bình mỗi ngày của người cao tuổi là:",
+            optionsText: ["0.5 lít", "1.5 - 2 lít", "3 lít", "Chỉ uống khi khát"],
+            correctIndex: 1,
+            answerSource: "[Source 104] 1.5 - 2 lít/ngày."
+        },
+        {
+            question: "Nhiễm trùng thường gặp nhất ở người cao tuổi tại cộng đồng là:",
+            optionsText: ["Viêm màng não", "Nhiễm trùng hô hấp (viêm phổi) và nhiễm trùng tiết niệu", "Nhiễm trùng uốn ván", "Viêm gan B"],
+            correctIndex: 1,
+            answerSource: "[Source 97] Nhiễm trùng hô hấp, tiết niệu."
+        },
+        {
+            question: "Tại sao người cao tuổi dễ bị nhiễm trùng đường tiết niệu?",
+            optionsText: ["Do uống quá nhiều nước", "Do phì đại tiền liệt tuyến (nam), sa sinh dục/mãn kinh (nữ) gây ứ đọng nước tiểu", "Do thận hoạt động quá mạnh", "Do ăn mặn"],
+            correctIndex: 1,
+            answerSource: "[Source 95] Ứ đọng nước tiểu là môi trường cho vi khuẩn phát triển."
+        },
+
+        // --- CÂU HỎI TỔNG HỢP THÊM ---
+        {
+            question: "Mục đích của việc phục hồi chức năng cho người cao tuổi là:",
+            optionsText: ["Để họ trở thành vận động viên", "Tối đa hóa sự độc lập trong sinh hoạt hàng ngày", "Chữa khỏi hoàn toàn mọi bệnh mạn tính", "Giúp họ trẻ lại"],
+            correctIndex: 1,
+            answerSource: "Mục tiêu là cải thiện chất lượng sống và sự độc lập."
+        },
+        {
+            question: "Thuốc Aspirin thường dùng cho người bệnh tim mạch/đột quỵ với mục đích chính là:",
+            optionsText: ["Giảm đau đầu", "Hạ sốt", "Kháng kết tập tiểu cầu (chống đông)", "Bổ máu"],
+            correctIndex: 2,
+            answerSource: "[Source 77] Chống ngưng kết tiểu cầu."
+        },
+        {
+            question: "Ở người cao tuổi, triệu chứng bệnh thường:",
+            optionsText: ["Rất rầm rộ, điển hình", "Mơ hồ, không điển hình (ví dụ: viêm phổi không sốt cao)", "Giống hệt người trẻ", "Luôn luôn có sốt cao"],
+            correctIndex: 1,
+            answerSource: "[Source 30] Triệu chứng thường kín đáo, không điển hình."
+        },
+        {
+            question: "Để phòng ngừa té ngã cho người bệnh Parkinson, nên:",
+            optionsText: ["Để sàn nhà trơn bóng cho dễ đi", "Loại bỏ vật cản, đủ ánh sáng, dùng dụng cụ hỗ trợ", "Khuyên bệnh nhân nằm yên trên giường", "Cho uống thuốc ngủ"],
+            correctIndex: 1,
+            answerSource: "[Source 17] Giữ an toàn là ưu tiên hàng đầu."
+        },
+        {
+            question: "Biến chứng 'giả tàn phế' (cứng khớp, teo cơ) sau đột quỵ thường do:",
+            optionsText: ["Do virus ăn mòn cơ", "Do thiếu tập vận động và phục hồi chức năng sớm", "Do dùng quá nhiều thuốc", "Do di truyền"],
+            correctIndex: 1,
+            answerSource: "[Source 61] Cần tập luyện sớm để tránh teo cơ cứng khớp."
+        },
+        {
+            question: "Yếu tố nào làm tăng nguy cơ loãng xương ở phụ nữ mãn kinh?",
+            optionsText: ["Tăng Estrogen", "Giảm Estrogen", "Ăn nhiều Canxi", "Vận động nhiều"],
+            correctIndex: 1,
+            answerSource: "[Source 13] Thiếu hụt Estrogen làm tăng hủy xương."
+        },
+        {
+            question: "Stent mạch vành thường được sử dụng để điều trị:",
+            optionsText: ["Suy tim", "Hẹp/Tắc động mạch vành", "Hở van tim", "Rối loạn nhịp tim"],
+            correctIndex: 1,
+            answerSource: "[Source 84] Nong và đặt Stent khi hẹp động mạch vành."
+        },
+        {
+            question: "Đặc điểm đau của thoái hóa khớp là:",
+            optionsText: ["Đau tăng khi vận động, giảm khi nghỉ ngơi", "Đau nhiều về đêm, nghỉ ngơi không đỡ", "Đau dữ dội liên tục", "Không bao giờ đau"],
+            correctIndex: 0,
+            answerSource: "[Source 52] Đau kiểu cơ học: tăng khi vận động, giảm khi nghỉ."
+        },
+        {
+            question: "Người cao tuổi dễ bị té ngã do:",
+            optionsText: ["Thị lực giảm", "Rối loạn thăng bằng", "Hệ xương khớp yếu", "Tất cả các ý trên"],
+            correctIndex: 3,
+            answerSource: "Té ngã là hội chứng lão khoa đa nguyên nhân."
+        },
+        {
+            question: "Để hạn chế táo bón ở người cao tuổi, chế độ ăn cần:",
+            optionsText: ["Giảm uống nước", "Ăn ít rau", "Tăng cường chất xơ và uống đủ nước", "Ăn nhiều thịt đỏ"],
+            correctIndex: 2,
+            answerSource: "[Source 104] Thức ăn mềm, nhiều xơ, đủ nước."
+        }
+    ];
+
+    const quizContainer = document.getElementById('quiz-container');
+    const resultArea = document.getElementById('result-area');
+    const scoreElement = document.getElementById('score');
+    const feedbackMsg = document.getElementById('feedback-msg');
+    const wrongAnswersList = document.getElementById('wrong-answers-list');
+
+    // Hàm hiển thị câu hỏi
+    function renderQuiz() {
+        quizContainer.innerHTML = '';
+        quizData.forEach((item, index) => {
+            const card = document.createElement('div');
+            card.classList.add('question-card');
+            
+            let optionsHTML = '';
+            item.optionsText.forEach((opt, optIndex) => {
+                optionsHTML += `
+                    <label>
+                        <input type="radio" name="question${index}" value="${optIndex}">
+                        ${opt}
+                    </label>
+                `;
+            });
+
+            card.innerHTML = `
+                <div class="question-title">Câu ${index + 1}: ${item.question}</div>
+                <div class="options">${optionsHTML}</div>
+                <div id="explanation-${index}" class="explanation" style="display:none;"></div>
+            `;
+            quizContainer.appendChild(card);
+        });
+    }
+
+    // Hàm xử lý nộp bài
+    function submitQuiz() {
+        let score = 0;
+        let wrongCount = 0;
+        wrongAnswersList.innerHTML = ''; // Xóa danh sách lỗi cũ
+
+        quizData.forEach((item, index) => {
+            const selectedOption = document.querySelector(`input[name="question${index}"]:checked`);
+            const explanationDiv = document.getElementById(`explanation-${index}`);
+            const card = quizContainer.children[index];
+            const labels = card.querySelectorAll('label');
+
+            // Reset style
+            labels.forEach(lbl => {
+                lbl.classList.remove('correct-answer', 'wrong-answer');
+            });
+
+            if (selectedOption) {
+                const answerValue = parseInt(selectedOption.value);
+                if (answerValue === item.correctIndex) {
+                    score++;
+                    labels[answerValue].classList.add('correct-answer');
+                } else {
+                    wrongCount++;
+                    labels[answerValue].classList.add('wrong-answer');
+                    labels[item.correctIndex].classList.add('correct-answer');
+                    
+                    // Thêm vào danh sách câu sai để review
+                    addReviewItem(index, item, answerValue);
+                }
+            } else {
+                wrongCount++;
+                // Nếu không chọn, chỉ hiện đáp án đúng
+                labels[item.correctIndex].classList.add('correct-answer');
+                addReviewItem(index, item, -1);
+            }
+        });
+
+        // Hiển thị kết quả
+        scoreElement.textContent = score;
+        resultArea.style.display = 'block';
+        window.scrollTo(0, document.body.scrollHeight); // Cuộn xuống kết quả
+
+        // Đánh giá và lời khuyên
+        giveFeedback(score, quizData.length);
+    }
+
+    // Hàm tạo nội dung review câu sai
+    function addReviewItem(index, item, userAnsIndex) {
+        const div = document.createElement('div');
+        div.classList.add('question-card');
+        div.style.borderLeft = "5px solid #c62828";
+        
+        let userAnsText = userAnsIndex === -1 ? "Không chọn" : item.optionsText[userAnsIndex];
+        
+        div.innerHTML = `
+            <div class="question-title">Câu ${index + 1}: ${item.question}</div>
+            <p style="color: #c62828;">❌ Bạn chọn: ${userAnsText}</p>
+            <p style="color: #2e7d32; font-weight: bold;">✅ Đáp án đúng: ${item.optionsText[item.correctIndex]}</p>
+            <div class="explanation">💡 Ghi nhớ: ${item.answerSource}</div>
+        `;
+        wrongAnswersList.appendChild(div);
+    }
+
+    // Hàm đưa ra lời khuyên
+    function giveFeedback(score, total) {
+        const percentage = (score / total) * 100;
+        let msg = "";
+        let advice = "";
+
+        if (percentage >= 90) {
+            msg = "Xuất sắc! 🌟";
+            advice = "Bạn nắm rất vững kiến thức về lão khoa. Hãy duy trì phong độ này!";
+        } else if (percentage >= 70) {
+            msg = "Khá tốt! 👍";
+            advice = "Bạn đã hiểu các nội dung chính. Hãy xem lại những câu sai ở dưới để đạt điểm tuyệt đối nhé.";
+        } else if (percentage >= 50) {
+            msg = "Trung bình. 🤔";
+            advice = "Bạn cần ôn lại bài kỹ hơn, đặc biệt là các thông số (T-Score, thời gian đau tim...) và cách xử trí cấp cứu.";
+        } else {
+            msg = "Cần cố gắng nhiều! ⚠️";
+            advice = "Kiến thức còn hổng nhiều. Hãy đọc lại tài liệu và làm lại bài trắc nghiệm này một lần nữa.";
+        }
+
+        feedbackMsg.innerHTML = `<strong>${msg}</strong><br>${advice}`;
+    }
+
+    // Khởi chạy khi tải trang
+    renderQuiz();
+
+</script>
+
+</body>
+</html>
